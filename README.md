@@ -4,7 +4,7 @@
 Группа: ЭФБО-04-25
 Тема КР: JavaScript: интерактивность, DOM, события, формы и валидация
 Основа проекта: Адаптивный сайт из КР №3 (kr3-responsive-shop).
-Ссылка на GitHub Pages: [https://ТВОЙ_НИК.github.io/kr4-js-shop/](https://ТВОЙ_НИК.github.io/kr4-js-shop/) *(замени ТВОЙ_НИК на свой никнейм, если опубликовано)*.
+Ссылка на GitHub Pages: [https://github.com/dbDBIchEE/kr4-js-shop](https://github.com/dbDBIchEE/kr4-js-shop) 
 
 ## Инструкция по запуску
 Так как проект использует ES-модули (import/export), его нельзя открывать просто двойным кликом по index.html. Запустите локальный сервер в терминале: ```npx serve```
