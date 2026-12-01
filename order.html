@@ -116,7 +116,6 @@
           <label class="order-form__label" for="order-email">Email *</label>
           
           <div class="input-prefix-wrapper">
-            <!-- Поле для ввода имени -->
             <input 
               class="order-form__input input-prefix-part" 
               id="order-email" 
@@ -124,10 +123,9 @@
               type="text" 
               placeholder="ivan"
               autocomplete="off"
+              data-rule="required email"
             >
-            <!-- Фиксированный символ @ -->
             <span class="input-prefix-symbol">@</span>
-            <!-- Поле для ввода домена -->
             <input 
               class="order-form__input input-prefix-part" 
               id="order-email-domain" 
@@ -145,9 +143,7 @@
           <label class="order-form__label" for="order-phone">Телефон *</label>
           
           <div class="input-prefix-wrapper">
-            <!-- Фиксированный +7 -->
             <span class="input-prefix-symbol">+7</span>
-            <!-- Поле для остального номера -->
             <input 
               class="order-form__input input-prefix-part" 
               id="order-phone" 
@@ -155,6 +151,7 @@
               type="tel" 
               placeholder="(900) 000-00-00"
               autocomplete="off"
+              data-rule="required phone"
             >
           </div>
           <span class="form-error" data-error-for="order-phone"></span>
@@ -173,10 +170,11 @@
         </div>
 
         <div class="order-form__field--checkbox">
-          <label class="order-form__label">
-            <input type="checkbox" data-rule="required">
-            Я принимаю условия пользовательского соглашения и даю согласие на обработку персональных данных
+          <label class="order-form__label" style="display: flex; align-items: flex-start; gap: 8px;">
+            <input type="checkbox" id="order-agreement" data-rule="checked">
+            <span>Я принимаю условия пользовательского соглашения и даю согласие на обработку персональных данных *</span>
           </label>
+          <span class="form-error" data-error-for="order-agreement"></span>
         </div>
       
         <div class="order-form__actions">

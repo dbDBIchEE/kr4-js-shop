@@ -112,7 +112,6 @@ img, video {
   transform: translateY(-9px) rotate(-45deg);
 }
 
-/* --- Мобильная версия (до 768px) --- */
 @media (max-width: 767px) {
   .site-header__inner {
     flex-direction: row;
@@ -127,7 +126,7 @@ img, video {
 
   
   .site-nav {
-    display: block;
+    display: none;
     flex: 1;
     position: absolute;
     top: 100%;

@@ -1454,3 +1454,23 @@ s {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
+
+/* ======================= Пустое состояние каталога ======================= */
+.catalog-empty {
+  grid-column: 1 / -1; /* Растягиваем на всю ширину сетки */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.catalog-empty p {
+  font-size: 18px;
+  color: var(--color-muted);
+  margin-bottom: var(--space-md);
+}

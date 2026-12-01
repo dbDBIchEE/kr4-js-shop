@@ -8,6 +8,7 @@ const rules = {
     return digits.length === 10;
   },
   min: (value, field) => value.trim().length >= Number(field.dataset.min || 0),
+  checked: (value, field) => field.checked,
 };
 
 function getErrorElement(field) {
@@ -18,7 +19,6 @@ function validateField(field) {
   let value = field.value;
 
   if (field.id === 'order-email' || field.id === 'callback-email') {
-    // Если это поле email в модалке или на странице
     const domainInput = document.getElementById('order-email-domain');
     if (domainInput) {
        value = `${field.value}@${domainInput.value}`;
@@ -91,7 +91,6 @@ export function initForms() {
       });
     });
 
-    // --- МАСКИ ДЛЯ ТЕЛЕФОНА И EMAIL ---
     fields.forEach((field) => {
       if (field.type === 'tel') {
         field.addEventListener('input', (e) => {
@@ -100,7 +99,6 @@ export function initForms() {
       }
     });
 
-    // --- ЛОГИКА МНОГОШАГОВОЙ МОДАЛКИ ---
     if (form.id === 'multi-step-form') {
       let currentStep = 1;
 
@@ -127,13 +125,11 @@ export function initForms() {
         return valid;
       };
 
-      // Обработка кнопок Далее/Назад
       form.addEventListener('click', (e) => {
         if (e.target.closest('[data-next-step]')) {
           if (validateStep(currentStep)) {
             currentStep++;
             
-            // ВОТ ЗДЕСЬ МЫ ДОЛЖНЫ СОБРАТЬ ДАННЫЕ ДЛЯ 3-ГО ШАГА
             if (currentStep === 3) {
               updateSummary();
             }
@@ -147,7 +143,6 @@ export function initForms() {
         }
       });
 
-      // Функция сбора данных для итога
       function updateSummary() {
         const productInput = document.getElementById('selected-product');
         const priceInput = document.getElementById('selected-price');
@@ -155,24 +150,16 @@ export function initForms() {
         let productNameText = '';
         let basePrice = 0;
 
-        // Проверяем: заказываем один товар или всю корзину?
         if (productInput && productInput.value.trim() !== '') {
-          // Заказ одного товара
           productNameText = productInput.value;
           basePrice = Number(priceInput.value) || 0;
         } else {
-          // Заказ из корзины
           const cart = JSON.parse(localStorage.getItem('cart')) || [];
           if (cart.length === 0) {
             productNameText = 'Корзина пуста';
           } else {
-            // Формируем список названий и считаем сумму
             const names = [];
             cart.forEach(item => {
-              // Ищем товар в массиве products (нужно импортировать products в forms.js)
-              // Но проще взять цену из самого localStorage, если мы ее там сохраняем.
-              // В твоем cart.js сохраняется только {id, quantity}. Значит, нам нужен массив products.
-              // Для этого в начале forms.js добавь: import { products } from './data.js';
               const productObj = products.find(p => p.id === item.id);
               if (productObj) {
                 names.push(`${productObj.title} (${item.quantity} шт.)`);
@@ -183,15 +170,12 @@ export function initForms() {
           }
         }
 
-        // Считаем доставку 5%
         const deliveryPrice = Math.round(basePrice * 0.05);
         const totalPrice = basePrice + deliveryPrice;
 
-        // Записываем в скрытые инпуты (для отправки на бэк)
         document.getElementById('selected-delivery-price').value = deliveryPrice;
         document.getElementById('selected-total-price').value = totalPrice;
 
-        // Выводим в HTML
         document.getElementById('summary-product').textContent = productNameText;
         
         const phoneInput = document.getElementById('callback-phone');
@@ -219,7 +203,6 @@ export function initForms() {
         form.querySelectorAll('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid'));
       });
 
-      // Обработка отправки формы
       form.addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -229,7 +212,7 @@ export function initForms() {
             if (currentStep === 3) updateSummary();
             goToStep(currentStep);
           }
-          return; // Прерываем отправку
+          return;
         }
 
         const successMsg = document.getElementById('order-success-message');
@@ -238,7 +221,6 @@ export function initForms() {
           setTimeout(() => { successMsg.hidden = true; }, 3000);
         }
 
-        // Если заказывали корзину (поле товара было пустым), очищаем её
         const productInput = document.getElementById('selected-product');
         if (productInput && productInput.value === '') {
           import('./cart.js').then(m => m.clearCart());
@@ -252,7 +234,6 @@ export function initForms() {
         const modal = document.getElementById('callback-modal');
         if (modal) {
           modal.querySelectorAll('.wizard-step').forEach(s => s.hidden = true);
-          // successMsg теперь вне формы
           const successMsg = modal.querySelector('#order-success-message');
           if(successMsg) successMsg.hidden = false;
           
@@ -260,22 +241,41 @@ export function initForms() {
             modal.hidden = true;
             document.body.classList.remove('no-scroll');
             if(successMsg) successMsg.hidden = true;
-            goToStep(1); // Сброс для следующего раза
+            goToStep(1);
           }, 3000);
         }
       });
     } else {
-      // Стандартная отправка для обычных форм (если есть)
       form.addEventListener('submit', (event) => {
         event.preventDefault();
         let isValid = true;
+        
         fields.forEach(field => {
           if (!validateField(field)) isValid = false;
         });
+        
         if (!isValid) return;
+        
+        const successMsg = document.getElementById('page-success-message');
+        if (successMsg) {
+          successMsg.hidden = false;
+          // Скрываем через 4 секунды
+          setTimeout(() => { successMsg.hidden = true; }, 4000);
+        }
         
         form.reset();
         
+        fields.forEach(field => {
+          field.removeAttribute('aria-invalid');
+        });
+      });
+      
+      form.addEventListener('reset', () => {
+        fields.forEach(field => {
+          const errorEl = document.querySelector(`[data-error-for="${field.id}"]`);
+          if (errorEl) errorEl.textContent = '';
+          field.removeAttribute('aria-invalid');
+        });
       });
     }
   });
